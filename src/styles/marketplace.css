@@ -1,0 +1,192 @@
+@layer tokens, base, layout, components, preferences;
+
+@layer tokens {
+  :root {
+    color-scheme: dark;
+    --bg-canvas: #09090b;
+    --bg-surface-glass: rgba(24, 24, 27, 0.8);
+    --border-subtle: rgba(255, 255, 255, 0.1);
+    --border-strong: rgba(255, 255, 255, 0.24);
+    --text-primary: #fafafa;
+    --text-secondary: #a1a1aa;
+    --text-on-amber: #09090b;
+    --color-amber: #f59e0b;
+    --color-amber-hover: #fbbf24;
+    --color-amber-active: #d97706;
+    --color-emerald: #10b981;
+    --bg-emerald-tint: rgba(16, 185, 129, 0.14);
+    --scrim-bottom: linear-gradient(
+      to top,
+      rgba(9, 9, 11, 0.94) 0%,
+      rgba(9, 9, 11, 0.62) 38%,
+      rgba(9, 9, 11, 0) 72%
+    );
+    --scrim-top: linear-gradient(
+      to bottom,
+      rgba(9, 9, 11, 0.65) 0%,
+      rgba(9, 9, 11, 0) 28%
+    );
+    --glass-blur: blur(16px);
+    --radius-card: 16px;
+    --radius-pill: 9999px;
+    --radius-btn: 10px;
+    --grid-gap: clamp(1rem, 2vw, 1.5rem);
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --duration-fast: 160ms;
+    --duration-med: 260ms;
+  }
+}
+
+@layer base {
+  :is(a, button, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-amber);
+    outline-offset: 3px;
+  }
+
+  .tabular-figure,
+  .event-price,
+  .event-counter,
+  [data-currency='INR'] {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
+  }
+}
+
+@layer layout {
+  .marketplace-showcase {
+    container-type: inline-size;
+    container-name: showcase;
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding: clamp(1rem, 3vw, 2rem);
+  }
+
+  .event-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--grid-gap);
+  }
+
+  @container showcase (min-width: 560px) {
+    .event-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @container showcase (min-width: 900px) {
+    .event-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @container showcase (min-width: 1200px) {
+    .event-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+}
+
+@layer components {
+  .event-card {
+    container-type: inline-size;
+    container-name: card;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--radius-card);
+    background-color: var(--bg-surface-glass);
+    border: 1px solid var(--border-subtle);
+    overflow: hidden;
+    contain: layout paint;
+    transition:
+      transform var(--duration-med) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .event-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--border-strong);
+  }
+
+  .event-media {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    background-color: #121216;
+    overflow: hidden;
+  }
+
+  .event-media > :is(video, img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .event-media::before,
+  .event-media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .event-media::before {
+    background: var(--scrim-top);
+  }
+
+  .event-media::after {
+    background: var(--scrim-bottom);
+  }
+
+  .glass-surface {
+    background-color: var(--bg-surface-glass);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .verified-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-emerald-tint);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    color: var(--color-emerald);
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+}
+
+@layer preferences {
+  @media (prefers-reduced-motion: reduce) {
+    .event-card,
+    .event-media > :is(video, img) {
+      transition-duration: 0.01ms;
+    }
+
+    .event-card:hover {
+      transform: none;
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    :root {
+      --bg-surface-glass: rgba(18, 18, 22, 0.96);
+      --border-subtle: rgba(255, 255, 255, 0.45);
+      --border-strong: rgba(255, 255, 255, 0.85);
+      --text-secondary: #e4e4e7;
+    }
+
+    :is(a, button, [tabindex]):focus-visible {
+      outline-width: 3px;
+      outline-color: #ffffff;
+    }
+  }
+}
